@@ -1,54 +1,50 @@
-import React, { useState } from 'react';
-import { Copy, Check } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, Copy } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { useT } from '../../i18n/index.ts';
+import { copyText } from '../../utils/clipboard.ts';
+import { ICON_STROKE } from './IconButton.tsx';
 
-interface CopyButtonProps {
+const swap = 'absolute inset-0 m-auto size-4 transition-[opacity,transform,filter] duration-300 ease-out';
+const hidden = 'opacity-0 scale-[0.25] blur-[4px] motion-reduce:scale-100 motion-reduce:blur-0';
+const shown = 'opacity-100 scale-100 blur-0';
+
+interface Props {
   value: string;
   label?: string;
   className?: string;
-  showIconOnly?: boolean;
+  /** Toast text on success; defaults to a generic "Copied". */
+  toastText?: string;
 }
 
-export const CopyButton: React.FC<CopyButtonProps> = ({
-  value,
-  label,
-  className = '',
-  showIconOnly = false,
-}) => {
+export function CopyButton({ value, label, className = '', toastText }: Props) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const handleCopy = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    try {
-      await navigator.clipboard.writeText(value);
+  const onClick = async () => {
+    if (await copyText(value)) {
       setCopied(true);
-      toast.success(`Copied: ${value}`, {
-        style: {
-          background: '#17191c',
-          color: '#ffffff',
-          borderRadius: '9999px',
-        },
-      });
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      toast.error('Failed to copy');
+      toast.success(toastText ?? t('copied'));
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 1800);
+    } else {
+      toast.error(t('copyFailed'));
     }
   };
 
   return (
     <button
-      onClick={handleCopy}
       type="button"
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-[9999px] border border-[#f2f2f3] bg-white text-[#777b86] hover:text-[#17191c] hover:bg-[#fafafb] active:bg-[#f2f2f3] transition-all duration-200 cursor-pointer ${className}`}
-      title={`Copy "${value}"`}
+      onClick={onClick}
+      className={`press inline-flex h-8 cursor-pointer items-center gap-2 rounded-pill border border-line bg-paper px-3 text-xs font-medium text-ink hover:bg-fog ${className}`}
     >
-      {copied ? (
-        <Check className="w-3.5 h-3.5 text-[#17191c] animate-in fade-in zoom-in-50 duration-200" />
-      ) : (
-        <Copy className="w-3.5 h-3.5 text-[#979799]" />
-      )}
-      {!showIconOnly && <span>{copied ? 'Copied!' : label || value}</span>}
+      <span className="relative size-4" aria-hidden>
+        <Copy className={`${swap} ${copied ? hidden : shown}`} strokeWidth={ICON_STROKE} />
+        <Check className={`${swap} ${copied ? shown : hidden}`} strokeWidth={ICON_STROKE} />
+      </span>
+      <span>{label ?? (copied ? t('copied') : t('copy'))}</span>
     </button>
   );
-};
-export default CopyButton;
+}

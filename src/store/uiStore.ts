@@ -1,46 +1,49 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import type { PreviewLayer, ScreenId } from '../preview/protocol.ts';
 
-export type SidebarTab = 'colors' | 'typography' | 'spacing' | 'tailwind';
-export type ViewportSize = 'desktop' | 'tablet' | 'mobile';
-export type TemplateCategory = 'website' | 'poster' | 'card';
+export type PanelTab = 'color' | 'type' | 'shape' | 'export';
+/** `both` shows light and dark side by side. */
+export type ViewMode = 'light' | 'dark' | 'both';
+export type Viewport = 'desktop' | 'tablet' | 'mobile';
+export type Vision = 'normal' | 'protanopia' | 'deuteranopia' | 'tritanopia' | 'achromatopsia';
+
+export const VIEWPORT_WIDTH: Record<Viewport, number> = { desktop: 1280, tablet: 768, mobile: 390 };
 
 interface UIState {
-  sidebarOpen: boolean;
-  sidebarTab: SidebarTab;
-  theme: 'light' | 'dark';
-  previewViewport: ViewportSize;
-  activeTemplate: TemplateCategory;
-  zoomLevel: number;
-
-  // Actions
-  toggleSidebar: () => void;
-  setSidebarTab: (tab: SidebarTab) => void;
-  toggleTheme: () => void;
-  setPreviewViewport: (viewport: ViewportSize) => void;
-  setActiveTemplate: (template: TemplateCategory) => void;
-  setZoomLevel: (level: number) => void;
+  tab: PanelTab;
+  layer: PreviewLayer;
+  screen: ScreenId;
+  viewport: Viewport;
+  mode: ViewMode;
+  vision: Vision;
+  /** Mobile bottom sheet. */
+  sheetOpen: boolean;
+  presetsOpen: boolean;
+  importOpen: boolean;
+  /** Text handed to the import dialog by a dropped file. */
+  importSeed: string | null;
+  set: (patch: Partial<Omit<UIState, 'set'>>) => void;
 }
 
 export const useUIStore = create<UIState>()(
   persist(
     (set) => ({
-      sidebarOpen: true,
-      sidebarTab: 'colors',
-      theme: 'light',
-      previewViewport: 'desktop',
-      activeTemplate: 'website',
-      zoomLevel: 100,
-
-      toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
-      setSidebarTab: (tab) => set({ sidebarTab: tab }),
-      toggleTheme: () => set((state) => ({ theme: state.theme === 'light' ? 'dark' : 'light' })),
-      setPreviewViewport: (viewport) => set({ previewViewport: viewport }),
-      setActiveTemplate: (template) => set({ activeTemplate: template }),
-      setZoomLevel: (level) => set({ zoomLevel: Math.max(50, Math.min(150, level)) }),
+      tab: 'color',
+      layer: 'screens',
+      screen: 'landing',
+      viewport: 'desktop',
+      mode: 'light',
+      vision: 'normal',
+      sheetOpen: false,
+      presetsOpen: false,
+      importOpen: false,
+      importSeed: null,
+      set: (patch) => set(patch),
     }),
     {
-      name: 'colorpallet-ui',
-    }
-  )
+      name: 'tintwork-ui',
+      partialize: (s) => ({ tab: s.tab, layer: s.layer, screen: s.screen, viewport: s.viewport, mode: s.mode }),
+    },
+  ),
 );
