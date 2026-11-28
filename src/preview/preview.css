@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+/*
+ * Everything the preview paints comes from these variables. The host page sends a DesignSpec;
+ * PreviewRoot writes the real values onto <html>. The defaults below are neutral placeholders only.
+ */
+@theme {
+  --color-canvas: oklch(0.985 0 0);
+  --color-surface: oklch(1 0 0);
+  --color-surface-alt: oklch(0.967 0 0);
+  --color-border: oklch(0.66 0 0);
+  --color-divider: oklch(0.92 0 0);
+  --color-text: oklch(0.141 0 0);
+  --color-text-muted: oklch(0.442 0 0);
+  --color-text-subtle: oklch(0.552 0 0);
+  --color-primary: oklch(0.45 0.1 260);
+  --color-on-primary: oklch(1 0 0);
+  --color-primary-hover: oklch(0.4 0.1 260);
+  --color-accent: oklch(0.65 0.12 40);
+  --color-on-accent: oklch(0.1 0 0);
+  --color-success: oklch(0.68 0.14 150);
+  --color-on-success: oklch(0.1 0 0);
+  --color-warning: oklch(0.84 0.14 75);
+  --color-on-warning: oklch(0.1 0 0);
+  --color-error: oklch(0.56 0.16 27);
+  --color-on-error: oklch(1 0 0);
+  --color-info: oklch(0.6 0.12 245);
+  --color-on-info: oklch(0.1 0 0);
+  --color-focus-ring: oklch(0.45 0.1 260);
+
+  --color-brand-50: oklch(0.97 0.01 260);
+  --color-brand-100: oklch(0.94 0.02 260);
+  --color-brand-200: oklch(0.89 0.04 260);
+  --color-brand-500: oklch(0.63 0.1 260);
+  --color-accent-50: oklch(0.97 0.01 40);
+  --color-accent-100: oklch(0.94 0.02 40);
+  --color-chart-1: oklch(0.6 0.12 260);
+  --color-chart-2: oklch(0.6 0.12 40);
+  --color-chart-3: oklch(0.6 0.12 150);
+  --color-chart-4: oklch(0.6 0.12 320);
+  --color-chart-5: oklch(0.6 0.12 90);
+  --color-chart-6: oklch(0.6 0.12 200);
+
+  --font-heading: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+
+  --radius-card: 16px;
+  --radius-button: 10px;
+  --radius-input: 10px;
+  --radius-badge: 999px;
+  --radius-image: 12px;
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root {
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+}
+
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
+
+@utility elev-sm { box-shadow: var(--shadow-sm); }
+@utility elev-md { box-shadow: var(--shadow-md); }
+@utility elev-lg { box-shadow: var(--shadow-lg); }
+/* Status colours as text: pulled toward the text role so they stay readable on canvas and surface. */
+@utility status-error { color: color-mix(in oklab, var(--color-error) 50%, var(--color-text)); }
+@utility status-success { color: color-mix(in oklab, var(--color-success) 50%, var(--color-text)); }
+@utility status-warning { color: color-mix(in oklab, var(--color-warning) 50%, var(--color-text)); }
+@utility status-info { color: color-mix(in oklab, var(--color-info) 50%, var(--color-text)); }
+
+@layer base {
+  html { background: var(--color-canvas); }
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 { font-family: var(--font-heading); text-wrap: balance; margin: 0; }
+  p { margin: 0; text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+}
+
+@layer components {
+  .pv-btn {
+    @apply inline-flex h-10 select-none items-center justify-center gap-2 rounded-button border border-transparent px-4 text-sm font-medium whitespace-nowrap;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition-property: background-color, border-color, color, opacity, transform;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
+  }
+  .pv-btn:disabled, .pv-btn[data-state="disabled"] { opacity: 0.5; cursor: not-allowed; }
+  .pv-btn[data-state="loading"] { cursor: progress; }
+  .pv-btn[data-state="focus"] { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pv-btn:not(:disabled):active, .pv-btn[data-state="active"] { transform: scale(0.96); }
+  }
+  .pv-btn-lg { @apply h-12 px-6 text-base; }
+  .pv-btn-sm { @apply h-8 px-3 text-xs; }
+  .pv-btn-block { @apply w-full; }
+
+  .pv-btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
+  .pv-btn-primary:hover:not(:disabled), .pv-btn-primary[data-state="hover"], .pv-btn-primary[data-state="active"] { background: var(--color-primary-hover); }
+  .pv-btn-secondary { background: var(--color-surface); color: var(--color-text); border-color: var(--color-border); }
+  .pv-btn-secondary:hover:not(:disabled), .pv-btn-secondary[data-state="hover"], .pv-btn-secondary[data-state="active"] { background: var(--color-surface-alt); }
+  .pv-btn-ghost { background: transparent; color: var(--color-text); }
+  .pv-btn-ghost:hover:not(:disabled), .pv-btn-ghost[data-state="hover"], .pv-btn-ghost[data-state="active"] { background: var(--color-surface-alt); }
+  .pv-btn-inverse { background: var(--color-surface); color: var(--color-text); }
+  .pv-btn-inverse:hover:not(:disabled), .pv-btn-inverse[data-state="hover"] { background: var(--color-surface-alt); }
+  .pv-btn-destructive { background: var(--color-error); color: var(--color-on-error); }
+  .pv-btn-destructive:hover:not(:disabled), .pv-btn-destructive[data-state="hover"], .pv-btn-destructive[data-state="active"] {
+    background: color-mix(in oklab, var(--color-error), var(--color-text) 12%);
+  }
+
+  .pv-field { @apply flex flex-col gap-1.5; }
+  .pv-label { @apply text-sm font-medium; color: var(--color-text); }
+  .pv-help { @apply text-xs; color: var(--color-text-muted); }
+  .pv-input {
+    @apply h-10 w-full rounded-input border px-3 text-sm;
+    background: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    transition-property: border-color, box-shadow, opacity;
+    transition-duration: 150ms;
+  }
+  .pv-input::placeholder { color: var(--color-text-subtle); }
+  .pv-input[data-state="focus"], .pv-input:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 1px; }
+  .pv-input[data-state="error"] { border-color: var(--color-error); border-width: 2px; }
+  .pv-input:disabled, .pv-input[data-state="disabled"] { opacity: 0.55; background: var(--color-surface-alt); cursor: not-allowed; }
+
+  .pv-card { @apply rounded-card border; background: var(--color-surface); border-color: var(--color-divider); }
+  .pv-badge {
+    @apply inline-flex items-center gap-1 rounded-badge px-2.5 py-0.5 text-xs font-medium whitespace-nowrap;
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+  }
+  .pv-badge-primary { background: var(--color-primary); color: var(--color-on-primary); }
+  .pv-badge-accent { background: var(--color-accent); color: var(--color-on-accent); }
+  .pv-badge-success { background: var(--color-success); color: var(--color-on-success); }
+  .pv-badge-warning { background: var(--color-warning); color: var(--color-on-warning); }
+  .pv-badge-error { background: var(--color-error); color: var(--color-on-error); }
+  .pv-badge-info { background: var(--color-info); color: var(--color-on-info); }
+
+  .pv-alert {
+    @apply flex items-start gap-3 rounded-card border p-4 text-sm;
+    --tone: var(--color-info);
+    background: color-mix(in oklab, var(--tone) 14%, var(--color-surface));
+    border-color: color-mix(in oklab, var(--tone) 55%, transparent);
+    color: var(--color-text);
+  }
+  .pv-alert-success { --tone: var(--color-success); }
+  .pv-alert-warning { --tone: var(--color-warning); }
+  .pv-alert-error { --tone: var(--color-error); }
+  .pv-alert svg { color: color-mix(in oklab, var(--tone) 50%, var(--color-text)); }
+
+  .pv-check {
+    @apply inline-flex size-5 shrink-0 items-center justify-center rounded-md border;
+    background: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-on-primary);
+  }
+  .pv-check[data-checked="true"] { background: var(--color-primary); border-color: var(--color-primary); }
+  .pv-switch {
+    @apply relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border;
+    background: var(--color-surface-alt);
+    border-color: var(--color-border);
+  }
+  .pv-switch::after {
+    content: "";
+    @apply absolute left-0.5 size-4 rounded-full;
+    background: var(--color-text-muted);
+    transition: transform 150ms var(--ease-out), background-color 150ms;
+  }
+  .pv-switch[data-checked="true"] { background: var(--color-primary); border-color: var(--color-primary); }
+  .pv-switch[data-checked="true"]::after { transform: translateX(1.25rem); background: var(--color-on-primary); }
+
+  .pv-tabs { @apply inline-flex gap-1 rounded-button p-1; background: var(--color-surface-alt); }
+  .pv-tab { @apply h-8 rounded-button px-3 text-sm font-medium; color: var(--color-text-muted); background: transparent; border: 0; cursor: pointer; font-family: var(--font-body); }
+  .pv-tab[aria-selected="true"] { background: var(--color-surface); color: var(--color-text); }
+
+  .sc { transition-property: background-color, opacity, transform, box-shadow; transition-duration: 150ms; transition-timing-function: var(--ease-out); box-sizing: border-box; line-height: 1.35; }
+  .sc-btn { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; min-height: 2.5rem; }
+  .sc-input { min-width: 12rem; }
+  .sc-badge, .sc-avatar { display: inline-flex; align-items: center; justify-content: center; }
+  .sc-avatar { width: 2.5rem; height: 2.5rem; border-radius: 9999px; }
+  .sc-link { display: inline-block; text-decoration: none; }
+  .sc-link[data-state="hover"] { text-decoration: underline; }
+  .sc-card { max-width: 24rem; }
+  .sc[data-state="hover"], .sc-btn:hover:not(:disabled) { background: var(--sc-hover); }
+  .sc[data-state="focus"] { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+  .sc[data-state="active"] { background: var(--sc-hover); transform: scale(0.96); }
+  .sc[data-state="disabled"], .sc:disabled { opacity: 0.5; cursor: not-allowed; }
+  .pv-link { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+  .pv-table { @apply w-full text-left text-sm; border-collapse: collapse; }
+  .pv-table th { @apply px-4 py-3 text-xs font-medium; color: var(--color-text-muted); }
+  .pv-table td { @apply px-4 py-3; border-top: 1px solid var(--color-divider); }
+  .pv-section-label { @apply text-xs font-medium tracking-wide uppercase; color: var(--color-text-muted); letter-spacing: 0.08em; }
+}

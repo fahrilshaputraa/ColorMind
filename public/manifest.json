@@ -1,14 +1,14 @@
 {
-  "short_name": "ColorMind",
-  "name": "ColorMind — Interactive Design System Generator",
-  "description": "Generate, preview, and export complete design systems in seconds. Color palettes, typography scales, spacing, and Tailwind CSS config.",
+  "short_name": "Tintwork",
+  "name": "Tintwork — See your colors work",
+  "description": "See your colors work: contrast-checked roles, live previews on real screens, and Tailwind v4 / CSS / JSON export.",
   "id": "/",
   "scope": "/",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",
-  "theme_color": "#0f3e17",
+  "theme_color": "#17191c",
   "categories": ["design", "developer tools", "utilities"],
   "icons": [
     {

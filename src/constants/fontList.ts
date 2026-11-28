@@ -22,6 +22,7 @@ export const BUNDLED_FONT_LIST: FontFamily[] = [
   { name: 'Work Sans', category: 'sans-serif', weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], subsets: ['latin'] },
 
   // Serif
+  { name: 'Source Serif 4', category: 'serif', weights: [300, 400, 500, 600, 700, 800], subsets: ['latin'] },
   { name: 'Playfair Display', category: 'serif', weights: [400, 500, 600, 700, 800, 900], subsets: ['latin'] },
   { name: 'Merriweather', category: 'serif', weights: [300, 400, 700, 900], subsets: ['latin'] },
   { name: 'Lora', category: 'serif', weights: [400, 500, 600, 700], subsets: ['latin'] },

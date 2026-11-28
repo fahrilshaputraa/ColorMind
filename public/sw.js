@@ -1,9 +1,10 @@
-const CACHE_NAME = 'colormind-cache-v2';
+const CACHE_NAME = 'tintwork-cache-v3';
 const ASSETS = [
   '/',
   '/index.html',
   '/favicon.svg',
-  '/manifest.json'
+  '/manifest.json',
+  '/preview.html'
 ];
 
 self.addEventListener('install', (e) => {
