@@ -197,3 +197,53 @@ describe('URL import', () => {
     expect(good).toEqual({ ok: true, text: '# Hi', url: 'https://raw.githubusercontent.com/a/b/main/D.md' });
   });
 });
+
+describe('divider role', () => {
+  it('maps hairline, separator and barely-there wording to divider, and borders to border', async () => {
+    const { guessRole } = await import('./roleGuess.ts');
+    expect(guessRole('Hairline', '').role).toBe('divider');
+    expect(guessRole('Row separator', 'Thin line between table rows').role).toBe('divider');
+    expect(guessRole('Rule', 'Barely-there lines between sections').role).toBe('divider');
+    expect(guessRole('Input border', 'Border of form controls').role).toBe('border');
+    expect(guessRole('divider', '').role).toBe('divider');
+    expect(guessRole('border', '').role).toBe('border');
+  });
+
+  it('gives Steep a divider of #f2f2f3 while border still passes 3:1', async () => {
+    const { contrast } = await import('../color.ts');
+    const { spec } = importSpec(fx('steep.md'));
+    expect(roleHex(spec, 'divider')).toBe('#f2f2f3');
+    expect(roleHex(spec, 'divider', 'dark')).not.toBe(roleHex(spec, 'divider'));
+    expect(contrast(spec.color.roles.border.light, spec.color.roles.canvas.light)).toBeGreaterThanOrEqual(3);
+    expect(spec.color.roles.border.locked).toBe(false);
+  });
+
+  it('is derived for generated specs and stays faint', async () => {
+    const { newSpec } = await import('../generate.ts');
+    const { contrast } = await import('../color.ts');
+    const spec = newSpec('oklch(0.62 0.19 259)');
+    const d = spec.color.roles.divider;
+    expect(d.locked).toBe(false);
+    expect(contrast(d.light, spec.color.roles.canvas.light)).toBeLessThan(1.3);
+    expect(contrast(spec.color.roles.border.light, spec.color.roles.canvas.light)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('upgrades specs saved before divider existed', async () => {
+    const { newSpec } = await import('../generate.ts');
+    const { upgradeSpec } = await import('../upgrade.ts');
+    const { isDesignSpec } = await import('../validate.ts');
+    const old = JSON.parse(JSON.stringify(newSpec('oklch(0.62 0.19 259)')));
+    delete old.color.roles.divider;
+    expect(isDesignSpec(old)).toBe(false);
+    const fixed = upgradeSpec(old);
+    expect(isDesignSpec(fixed)).toBe(true);
+    expect((fixed as DesignSpec).color.roles.divider.light).toBe(old.color.scales.find((s: { id: string }) => s.id === 'neutral').stops[200]);
+  });
+
+  it('exports divider in every format', async () => {
+    const { EXPORTERS } = await import('../exports.ts');
+    const { spec } = importSpec(fx('steep.md'));
+    for (const f of ['designmd', 'tailwind', 'css', 'json', 'figma'] as const) expect(EXPORTERS[f].run(spec), f).toMatch(/divider/);
+    expect(EXPORTERS.shadcn.run(spec)).toContain('--divider:');
+  });
+});

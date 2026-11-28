@@ -1,4 +1,4 @@
-# Contributing to ColorPallet
+# Contributing to Tintwork
 
 Terima kasih sudah tertarik untuk berkontribusi!
 

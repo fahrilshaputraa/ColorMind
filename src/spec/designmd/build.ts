@@ -1,8 +1,9 @@
 import { buildLevels, headingWeightOf } from '../defaults.ts';
-import { lch, toHex } from '../color.ts';
+import { contrast, lch, toHex } from '../color.ts';
 import { parseColor } from '../parseColor.ts';
 import { buildSpec } from '../generate.ts';
 import { deriveRoles } from '../roles.ts';
+import { resolveComponents } from './components.ts';
 import type { ScaleSet } from '../roles.ts';
 import { ROLES } from '../types.ts';
 import type { ColorRole, ColorValue, DesignSpec, FontRef, Mode, RoleColor, TypeLevelId } from '../types.ts';
@@ -108,6 +109,17 @@ export function buildImportedSpec(r: ImportResult, assignments: Record<string, A
       locked: true,
     };
   }
+  // The file speaks of hairline lines but names no divider colour: borrow the faintest visible surface.
+  if (r.hairline && light.divider === undefined && dark.divider === undefined) {
+    const canvas = light.canvas ?? base.color.roles.canvas.light;
+    const pick = (['surface', 'surface-alt'] as const)
+      .map((k) => light[k])
+      .filter((v): v is ColorValue => !!v)
+      .map((v) => ({ v, c: contrast(v, canvas) }))
+      .filter((x) => x.c >= 1.05 && x.c <= 1.8)
+      .sort((a, b) => b.c - a.c)[0];
+    if (pick) seeded.divider = { light: pick.v, dark: quant(base.color.roles.divider.dark), name: 'Divider', source: 'imported', locked: true };
+  }
   const roles = deriveRoles(S, seeded);
 
   const slot = (s: 'heading' | 'body' | 'mono'): FontRef => r.fonts.find((f) => f.slot === s)?.font ?? base.type[s];
@@ -128,6 +140,8 @@ export function buildImportedSpec(r: ImportResult, assignments: Record<string, A
     space: { base: r.spacing?.base ?? base.space.base },
     radius,
     shadow: r.shadows.length === 3 ? { sm: r.shadows[0], md: r.shadows[1], lg: r.shadows[2] } : base.shadow,
+    components: r.components.length ? resolveComponents(r.components, roles) : undefined,
+    rules: r.rules.length ? r.rules : undefined,
     passthrough: r.passthrough.length ? r.passthrough : undefined,
   };
 }

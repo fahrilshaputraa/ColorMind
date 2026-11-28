@@ -2,6 +2,7 @@ import { useT } from '../../i18n/index.ts';
 import { useUIStore } from '../../store/uiStore.ts';
 import { ColorTab } from '../controls/ColorTab.tsx';
 import { ExportTab } from '../controls/ExportTab.tsx';
+import { RulesTab } from '../controls/RulesTab.tsx';
 import { ShapeTab } from '../controls/ShapeTab.tsx';
 import { TypeTab } from '../controls/TypeTab.tsx';
 import { ICON_STROKE } from '../shared/IconButton.tsx';
@@ -22,10 +23,10 @@ export function TabBar({ className = '' }: { className?: string }) {
           aria-selected={tab === id}
           aria-controls="panel-body"
           onClick={() => set({ tab: id })}
-          className={`press flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 border-b-2 text-xs font-medium ${tab === id ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'}`}
+          className={`press flex h-12 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 border-b-2 px-0.5 text-[11px] leading-none font-medium ${tab === id ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'}`}
         >
           <Icon className="size-4" strokeWidth={ICON_STROKE} aria-hidden />
-          <span>{t(key)}</span>
+          <span className="max-w-full truncate">{t(key)}</span>
         </button>
       ))}
     </div>
@@ -40,6 +41,7 @@ export function PanelBody() {
         {tab === 'color' && <ColorTab />}
         {tab === 'type' && <TypeTab />}
         {tab === 'shape' && <ShapeTab />}
+        {tab === 'rules' && <RulesTab />}
         {tab === 'export' && <ExportTab />}
       </div>
     </div>

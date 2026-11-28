@@ -24,7 +24,7 @@ function Screen({ name }: { name: string }) {
       <div className="flex-1 overflow-y-auto px-5 pt-6 pb-24">
         <div className="flex items-center justify-between">
           <div><p className="text-sm text-text-muted">Good morning</p><h1 className="text-2xl font-semibold tracking-tight">Ana</h1></div>
-          <button type="button" aria-label="Notifications" className="relative flex size-11 cursor-pointer items-center justify-center rounded-full border border-border/40 bg-surface">
+          <button type="button" aria-label="Notifications" className="relative flex size-11 cursor-pointer items-center justify-center rounded-full border border-divider bg-surface">
             <Bell className="size-5" {...ICON} />
             <span className="absolute top-2.5 right-3 size-2 rounded-full bg-accent" />
           </button>
@@ -46,7 +46,7 @@ function Screen({ name }: { name: string }) {
         </div>
 
         <h2 className="mt-6 mb-2 text-lg font-semibold">Recent activity</h2>
-        <ul className="pv-card divide-y divide-border/25 overflow-hidden">
+        <ul className="pv-card divide-y divide-divider overflow-hidden">
           {ACTIVITY.map(({ icon: Icon, title, meta, amount, income }) => (
             <li key={title} className="flex items-center gap-3 px-4 py-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-alt"><Icon className="size-4" aria-hidden {...ICON} /></span>
@@ -57,7 +57,7 @@ function Screen({ name }: { name: string }) {
         </ul>
       </div>
 
-      <nav className="absolute inset-x-0 bottom-0 grid grid-cols-4 border-t border-border/30 bg-surface px-2 pt-2 pb-4" aria-label="Tabs">
+      <nav className="absolute inset-x-0 bottom-0 grid grid-cols-4 border-t border-divider bg-surface px-2 pt-2 pb-4" aria-label="Tabs">
         {TABS.map(({ icon: Icon, label, active }) => (
           <a key={label} href="#top" aria-current={active ? 'page' : undefined}
             className={`flex flex-col items-center gap-1 rounded-button py-1 text-xs font-medium ${active ? 'text-primary' : 'text-text-muted'}`}>

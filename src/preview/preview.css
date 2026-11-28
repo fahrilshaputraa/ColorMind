@@ -9,6 +9,7 @@
   --color-surface: oklch(1 0 0);
   --color-surface-alt: oklch(0.967 0 0);
   --color-border: oklch(0.66 0 0);
+  --color-divider: oklch(0.92 0 0);
   --color-text: oklch(0.141 0 0);
   --color-text-muted: oklch(0.442 0 0);
   --color-text-subtle: oklch(0.552 0 0);
@@ -111,6 +112,8 @@
   .pv-btn-secondary:hover:not(:disabled), .pv-btn-secondary[data-state="hover"], .pv-btn-secondary[data-state="active"] { background: var(--color-surface-alt); }
   .pv-btn-ghost { background: transparent; color: var(--color-text); }
   .pv-btn-ghost:hover:not(:disabled), .pv-btn-ghost[data-state="hover"], .pv-btn-ghost[data-state="active"] { background: var(--color-surface-alt); }
+  .pv-btn-inverse { background: var(--color-surface); color: var(--color-text); }
+  .pv-btn-inverse:hover:not(:disabled), .pv-btn-inverse[data-state="hover"] { background: var(--color-surface-alt); }
   .pv-btn-destructive { background: var(--color-error); color: var(--color-on-error); }
   .pv-btn-destructive:hover:not(:disabled), .pv-btn-destructive[data-state="hover"], .pv-btn-destructive[data-state="active"] {
     background: color-mix(in oklab, var(--color-error), var(--color-text) 12%);
@@ -133,7 +136,7 @@
   .pv-input[data-state="error"] { border-color: var(--color-error); border-width: 2px; }
   .pv-input:disabled, .pv-input[data-state="disabled"] { opacity: 0.55; background: var(--color-surface-alt); cursor: not-allowed; }
 
-  .pv-card { @apply rounded-card border; background: var(--color-surface); border-color: color-mix(in oklab, var(--color-border) 45%, transparent); }
+  .pv-card { @apply rounded-card border; background: var(--color-surface); border-color: var(--color-divider); }
   .pv-badge {
     @apply inline-flex items-center gap-1 rounded-badge px-2.5 py-0.5 text-xs font-medium whitespace-nowrap;
     background: var(--color-surface-alt);
@@ -183,9 +186,21 @@
   .pv-tab { @apply h-8 rounded-button px-3 text-sm font-medium; color: var(--color-text-muted); background: transparent; border: 0; cursor: pointer; font-family: var(--font-body); }
   .pv-tab[aria-selected="true"] { background: var(--color-surface); color: var(--color-text); }
 
+  .sc { transition-property: background-color, opacity, transform, box-shadow; transition-duration: 150ms; transition-timing-function: var(--ease-out); box-sizing: border-box; line-height: 1.35; }
+  .sc-btn { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; min-height: 2.5rem; }
+  .sc-input { min-width: 12rem; }
+  .sc-badge, .sc-avatar { display: inline-flex; align-items: center; justify-content: center; }
+  .sc-avatar { width: 2.5rem; height: 2.5rem; border-radius: 9999px; }
+  .sc-link { display: inline-block; text-decoration: none; }
+  .sc-link[data-state="hover"] { text-decoration: underline; }
+  .sc-card { max-width: 24rem; }
+  .sc[data-state="hover"], .sc-btn:hover:not(:disabled) { background: var(--sc-hover); }
+  .sc[data-state="focus"] { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+  .sc[data-state="active"] { background: var(--sc-hover); transform: scale(0.96); }
+  .sc[data-state="disabled"], .sc:disabled { opacity: 0.5; cursor: not-allowed; }
   .pv-link { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
   .pv-table { @apply w-full text-left text-sm; border-collapse: collapse; }
   .pv-table th { @apply px-4 py-3 text-xs font-medium; color: var(--color-text-muted); }
-  .pv-table td { @apply px-4 py-3; border-top: 1px solid color-mix(in oklab, var(--color-border) 40%, transparent); }
+  .pv-table td { @apply px-4 py-3; border-top: 1px solid var(--color-divider); }
   .pv-section-label { @apply text-xs font-medium tracking-wide uppercase; color: var(--color-text-muted); letter-spacing: 0.08em; }
 }

@@ -1,7 +1,11 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeftRight, Columns2, Eye, GitCompare, Moon, Monitor, Smartphone, Sun, Tablet } from 'lucide-react';
+import { ArrowLeftRight, Columns2, Eye, GitCompare, MousePointerClick, Moon, Monitor, ScanSearch, Smartphone, Sun, Tablet } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 import { SCREENS } from '../../preview/protocol.ts';
-import type { PreviewLayer, ScreenId } from '../../preview/protocol.ts';
+import type { AuditGroup, FromPreview, InspectInfo, PreviewLayer, ScreenId } from '../../preview/protocol.ts';
+import { getPrimaryFrame } from './frameRegistry.ts';
+import { AuditPanel } from './AuditPanel.tsx';
+import { InspectPopover } from './InspectPopover.tsx';
 import { useT } from '../../i18n/index.ts';
 import type { Key } from '../../i18n/en.ts';
 import { useSpecStore } from '../../spec/store.ts';
@@ -63,7 +67,10 @@ function useBox(ref: React.RefObject<HTMLElement | null>) {
 export function PreviewPane() {
   const t = useT();
   const spec = useSpecStore((s) => s.spec)!;
-  const { layer, screen, viewport, mode, vision, set } = useUIStore();
+  const { layer, screen, viewport, mode, vision, audit, inspect, set } = useUIStore();
+  const [groups, setGroups] = useState<AuditGroup[]>([]);
+  const [inspected, setInspected] = useState<{ info: InspectInfo; left: number; top: number } | null>(null);
+  const { fixPair, fixAll } = useSpecStore();
   const stageRef = useRef<HTMLDivElement>(null);
   const box = useBox(stageRef);
   const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 639px)').matches);
@@ -89,6 +96,25 @@ export function PreviewPane() {
     return list;
   }, [compareA, mode, spec, t]);
 
+  const onEvent = (msg: FromPreview, frame: { rect: DOMRect; scale: number }) => {
+    if (msg.type === 'audit') setGroups(msg.groups);
+    else if (msg.type === 'inspect') {
+      const pane = stageRef.current?.getBoundingClientRect();
+      if (pane) setInspected({ info: msg.info, left: frame.rect.left - pane.left + msg.info.x * frame.scale, top: frame.rect.top - pane.top + msg.info.y * frame.scale });
+    } else if (msg.type === 'action') {
+      if (msg.action === 'fixAll') {
+        const r = fixAll();
+        if (r) toast[r.stuck.length ? 'error' : 'success'](r.stuck.length ? t('fixAllStuck', { fixed: r.fixed, stuck: r.stuck.length }) : t('fixAllDone', { fixed: r.fixed }));
+      } else {
+        const status = fixPair({ mode: msg.mode, fg: msg.fg, bg: msg.bg, min: msg.min });
+        if (status === 'locked') toast.error(t('fixLocked', { fg: msg.fg, bg: msg.bg }));
+        else if (status === 'far') toast.error(t('fixFar', { fg: msg.fg, bg: msg.bg }));
+        else if (status === 'fixed') toast.success(t('fixed'));
+      }
+    }
+  };
+  const pickAudit = (id: string) => getPrimaryFrame()?.contentWindow?.postMessage({ source: 'tintwork', type: 'scroll', id }, window.location.origin);
+  const tools = { audit, inspect };
   const many = frames.length > 1;
   const stack = many && narrow;
   const gap = 12;
@@ -108,7 +134,7 @@ export function PreviewPane() {
         {layer === 'screens' && (
           <Segmented<ScreenId> label={t('previewScreen')} value={screen} onChange={(v) => set({ screen: v })} options={SCREENS.map((s) => ({ id: s, label: t(SCREEN_KEYS[s]) }))} />
         )}
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
           <label className="flex h-9 items-center gap-2 rounded-pill border border-line bg-paper pr-2 pl-3 text-xs">
             <Eye className="size-4 text-muted" strokeWidth={ICON_STROKE} aria-hidden />
             <span className="sr-only">{t('vision')}</span>
@@ -137,9 +163,17 @@ export function PreviewPane() {
               { id: 'both', title: compareA ? t('bothDisabled') : t('sideBySide'), label: <Columns2 className={`size-4 ${compareA ? 'opacity-40' : ''}`} strokeWidth={ICON_STROKE} aria-label={t('sideBySide')} /> },
             ]}
           />
-          <PillButton aria-pressed={!!compareA} onClick={() => (compareA ? keepB() : start())} title={t('compareHint')}>
+          <PillButton aria-pressed={audit} onClick={() => { set({ audit: !audit }); setGroups([]); }} title={t('auditHint')} aria-label={t('audit')} className="max-md:w-9 max-md:px-0 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper aria-pressed:hover:bg-ink/90">
+            <ScanSearch className="size-4" strokeWidth={ICON_STROKE} aria-hidden />
+            <span className="max-md:sr-only">{t('audit')}</span>
+          </PillButton>
+          <PillButton aria-pressed={inspect} onClick={() => { set({ inspect: !inspect }); setInspected(null); }} title={t('inspectHint')} aria-label={t('inspect')} className="max-md:w-9 max-md:px-0 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper aria-pressed:hover:bg-ink/90">
+            <MousePointerClick className="size-4" strokeWidth={ICON_STROKE} aria-hidden />
+            <span className="max-md:sr-only">{t('inspect')}</span>
+          </PillButton>
+          <PillButton aria-pressed={!!compareA} onClick={() => (compareA ? keepB() : start())} title={t('compareHint')} aria-label={t('compare')} className="max-md:w-9 max-md:px-0 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper aria-pressed:hover:bg-ink/90">
             <GitCompare className="size-4" strokeWidth={ICON_STROKE} aria-hidden />
-            <span className="max-2xl:sr-only">{t('compare')}</span>
+            <span className="max-md:sr-only">{t('compareShort')}</span>
           </PillButton>
         </div>
       </div>
@@ -153,22 +187,30 @@ export function PreviewPane() {
         </div>
       )}
 
-      <div ref={stageRef} className="relative min-h-0 flex-1 bg-dots" style={{ padding: pad }}>
-        <div className={`flex size-full justify-center ${stack ? 'flex-col items-center' : 'items-start'}`} style={{ gap }}>
-          {cell.w > 0 && cell.h > 0 && frames.map((f, i) => (
-            <div key={f.id} className="flex min-w-0 flex-col items-center" style={{ gap: 4 }}>
-              {f.label && <span className="inline-flex h-[22px] items-center rounded-pill bg-ink px-3 text-xs font-medium text-paper">{f.label}</span>}
-              <PreviewFrame
-                primary={i === frames.length - 1 && !!compareA ? true : i === 0 && !compareA}
-                state={{ spec: f.spec, mode: f.mode, layer, screen }}
-                width={width}
-                box={{ w: cell.w, h: cell.h }}
-                title={f.label ? `${t('previewTitle')} ${f.label}` : t('previewTitle')}
-                filter={vision === 'normal' ? undefined : `url(#vision-${vision})`}
-              />
-            </div>
-          ))}
+      <div className={`flex min-h-0 flex-1 ${audit ? 'flex-col lg:flex-row' : ''}`}>
+        <div ref={stageRef} className="relative min-h-0 min-w-0 flex-1 bg-dots" style={{ padding: pad }} onPointerDown={(e) => { if (inspected && !(e.target as HTMLElement).closest('[role=dialog]')) setInspected(null); }}>
+          <div className={`flex size-full justify-center ${stack ? 'flex-col items-center' : 'items-start'}`} style={{ gap }}>
+            {cell.w > 0 && cell.h > 0 && frames.map((f, i) => (
+              <div key={f.id} className="flex min-w-0 flex-col items-center" style={{ gap: 4 }}>
+                {f.label && <span className="inline-flex h-[22px] items-center rounded-pill bg-ink px-3 text-xs font-medium text-paper">{f.label}</span>}
+                <PreviewFrame
+                  primary={i === frames.length - 1 && !!compareA ? true : i === 0 && !compareA}
+                  state={{ spec: f.spec, mode: f.mode, layer, screen, tools }}
+                  onEvent={onEvent}
+                  width={width}
+                  box={{ w: cell.w, h: cell.h }}
+                  title={f.label ? `${t('previewTitle')} ${f.label}` : t('previewTitle')}
+                  filter={vision === 'normal' ? undefined : `url(#vision-${vision})`}
+                />
+              </div>
+            ))}
+          </div>
+          {inspect && inspected && (
+            <InspectPopover info={inspected.info} mode={frames[frames.length - 1].mode} anchor={{ left: inspected.left, top: inspected.top }} bounds={{ w: box.w, h: box.h }} onClose={() => setInspected(null)} />
+          )}
+          {inspect && !inspected && <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-pill bg-ink px-3 py-1 text-xs font-medium text-paper animate-fade-in">{t('inspectPrompt')}</p>}
         </div>
+        {audit && <AuditPanel groups={groups} onPick={pickAudit} className="max-h-[38%] border-t lg:max-h-none lg:w-72 lg:shrink-0 lg:border-t-0 lg:border-l" />}
       </div>
     </section>
   );

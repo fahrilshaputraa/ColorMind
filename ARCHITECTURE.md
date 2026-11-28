@@ -1,5 +1,7 @@
+> Legacy document written for the pre-Tintwork architecture. See [docs/PRD-v2.md](./docs/PRD-v2.md) for the current design.
+
 # Architecture Document
-# ColorPallet
+# Tintwork
 
 ## 1. System Architecture Overview
 

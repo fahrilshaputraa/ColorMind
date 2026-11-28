@@ -1,5 +1,6 @@
 import LZString from 'lz-string';
 import type { DesignSpec } from './types.ts';
+import { upgradeSpec } from './upgrade.ts';
 import { isDesignSpec } from './validate.ts';
 
 const PREFIX = '#s=';
@@ -13,7 +14,7 @@ export function decodeShare(hash: string): DesignSpec | null {
   try {
     const json = LZString.decompressFromEncodedURIComponent(hash.slice(PREFIX.length));
     if (!json) return null;
-    const parsed: unknown = JSON.parse(json);
+    const parsed: unknown = upgradeSpec(JSON.parse(json));
     return isDesignSpec(parsed) ? parsed : null;
   } catch {
     return null;

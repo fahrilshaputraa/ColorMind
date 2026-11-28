@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { PreviewLayer, ScreenId } from '../preview/protocol.ts';
+import type { ColorRole } from '../spec/types.ts';
 
-export type PanelTab = 'color' | 'type' | 'shape' | 'export';
+export type PanelTab = 'color' | 'type' | 'shape' | 'rules' | 'export';
 /** `both` shows light and dark side by side. */
 export type ViewMode = 'light' | 'dark' | 'both';
 export type Viewport = 'desktop' | 'tablet' | 'mobile';
@@ -20,6 +21,11 @@ interface UIState {
   /** Mobile bottom sheet. */
   sheetOpen: boolean;
   presetsOpen: boolean;
+  /** Preview tools. */
+  audit: boolean;
+  inspect: boolean;
+  /** Set by the inspect popover to open a role row in the Color tab. */
+  focusRole: { role: ColorRole; nonce: number } | null;
   importOpen: boolean;
   /** Text handed to the import dialog by a dropped file. */
   importSeed: string | null;
@@ -37,6 +43,9 @@ export const useUIStore = create<UIState>()(
       vision: 'normal',
       sheetOpen: false,
       presetsOpen: false,
+      audit: false,
+      inspect: false,
+      focusRole: null,
       importOpen: false,
       importSeed: null,
       set: (patch) => set(patch),

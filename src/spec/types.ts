@@ -5,7 +5,7 @@ export const STOPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as c
 export type Stop = (typeof STOPS)[number];
 
 export const ROLES = [
-  'canvas', 'surface', 'surface-alt', 'border',
+  'canvas', 'surface', 'surface-alt', 'border', 'divider',
   'text', 'text-muted', 'text-subtle',
   'primary', 'on-primary', 'primary-hover',
   'accent', 'on-accent',
@@ -66,8 +66,61 @@ export interface CustomColor {
   role?: string;
 }
 
-export interface ComponentSpec { name: string; [key: string]: unknown }
-export interface RuleSpec { id: string; [key: string]: unknown }
+/** A colour in a component: the role it matches (so it follows role edits) or a literal. */
+export interface TokenRef {
+  role?: ColorRole;
+  value: ColorValue | 'transparent';
+  /** As written in the source. */
+  literal: string;
+}
+
+export type ComponentKind = 'button' | 'card' | 'input' | 'badge' | 'nav' | 'link' | 'avatar' | 'other';
+
+/** A component read from a `### <Component>` block of a DESIGN.md. */
+export interface ComponentSpec {
+  name: string;
+  kind: ComponentKind;
+  variant?: string;
+  /** The **Role:** line, if any. */
+  purpose?: string;
+  bg?: TokenRef;
+  text?: TokenRef;
+  border?: { width?: number; color?: TokenRef; none?: boolean };
+  radius?: number;
+  padding?: string;
+  fontSize?: number;
+  fontWeight?: number;
+  fontName?: string;
+  shadow?: string;
+  /** False when nothing usable could be read; the source is shown instead. */
+  understood: boolean;
+  source: string;
+}
+
+export type RuleKind =
+  | 'min-contrast'
+  | 'max-chromatic'
+  | 'radius'
+  | 'heading-weight'
+  | 'no-shadow'
+  | 'space-base'
+  | 'note';
+
+/** A machine-checkable rule taken from prose, with the sentence it came from. */
+export interface RuleSpec {
+  id: string;
+  kind: RuleKind;
+  source: string;
+  /** min-contrast: ratio. max-chromatic: count. heading-weight: weight. space-base: px. */
+  value?: number;
+  /** radius: the element the rule is about, with an exact value or bounds. */
+  element?: string;
+  exact?: number;
+  min?: number;
+  max?: number;
+  /** no-shadow: limit to one element kind (cards). */
+  scope?: string;
+}
 
 export interface DesignSpec {
   version: 2;
@@ -84,6 +137,8 @@ export interface DesignSpec {
     neutralTint: number;
     /** Categorical palette for charts. */
     chart: ColorValue[];
+    /** Where the chart palette comes from. Absent means it follows the brand. */
+    chartPreset?: 'brand' | 'okabe-ito';
     generator: {
       harmony: Harmony;
       /** When true the accent hue follows brand + harmony; otherwise it was set by hand. */

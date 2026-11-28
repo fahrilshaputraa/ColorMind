@@ -47,7 +47,7 @@ function Chart() {
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Monthly revenue by segment; the highlighted line is Team plans, rising through the year">
       {[0, 20, 40, 60, 80].map((t) => (
         <g key={t}>
-          <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="var(--color-border)" strokeOpacity="0.3" />
+          <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="var(--color-divider)" />
           <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--color-text-muted)">{t}</text>
         </g>
       ))}
@@ -67,7 +67,7 @@ function Chart() {
 export function Dashboard({ name }: { name: string }) {
   return (
     <div className="flex min-h-screen bg-canvas text-text">
-      <aside className="hidden w-60 shrink-0 flex-col gap-6 border-r border-border/30 bg-surface p-4 md:flex">
+      <aside className="hidden w-60 shrink-0 flex-col gap-6 border-r border-divider bg-surface p-4 md:flex">
         <div className="px-2 pt-2"><LogoMark name={name} /></div>
         <nav className="flex flex-col gap-1" aria-label="Sections">
           {NAV.map(({ icon: Icon, label, active }) => (
@@ -80,7 +80,7 @@ export function Dashboard({ name }: { name: string }) {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="flex h-16 items-center justify-between gap-3 border-b border-border/30 bg-surface px-4 sm:px-6">
+        <header className="flex h-16 items-center justify-between gap-3 border-b border-divider bg-surface px-4 sm:px-6">
           <div className="md:hidden"><LogoMark name={name} size="sm" /></div>
           <label className="relative hidden max-w-xs flex-1 sm:block">
             <span className="sr-only">Search</span>

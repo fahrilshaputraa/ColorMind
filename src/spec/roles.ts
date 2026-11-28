@@ -10,8 +10,8 @@ type Values = Record<ColorRole, ColorValue>;
 /** Status colours: fixed hue (OKLCH), lightness picked so the three that matter for colour-blindness stay >= 0.08 apart. */
 export const STATUS_HUE = { success: 150, warning: 75, error: 27, info: 245 } as const;
 export const STATUS_L: Record<Mode, Record<keyof typeof STATUS_HUE, number>> = {
-  light: { success: 0.68, warning: 0.84, error: 0.56, info: 0.6 },
-  dark: { success: 0.76, warning: 0.86, error: 0.64, info: 0.7 },
+  light: { success: 0.66, warning: 0.88, error: 0.54, info: 0.6 },
+  dark: { success: 0.72, warning: 0.9, error: 0.58, info: 0.7 },
 };
 
 const IDX = (s: Stop) => STOPS.indexOf(s);
@@ -94,6 +94,8 @@ export function deriveMode(mode: Mode, S: ScaleSet, locked: Partial<Record<Color
   set('text-muted', dark ? N[400] : N[600]);
   set('text-subtle', dark ? N[500] : N[500]);
   set('border', dark ? N[700] : N[300]);
+  // Decorative lines: no contrast requirement, so they stay as faint as the neutral scale allows.
+  set('divider', dark ? N[800] : N[200]);
 
   const pick = pickPrimary(S.brand, v.canvas, mode);
   set('primary', S.brand.stops[pick.primary]);

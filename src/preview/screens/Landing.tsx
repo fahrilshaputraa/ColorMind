@@ -24,7 +24,7 @@ const FAQ = [
 export function Landing({ name }: { name: string }) {
   return (
     <div className="min-h-screen bg-canvas text-text">
-      <header className="sticky top-0 z-10 border-b border-border/30 bg-canvas/90 backdrop-blur">
+      <header className="sticky top-0 z-10 border-b border-divider bg-canvas/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
           <LogoMark name={name} />
           <nav className="hidden items-center gap-7 text-sm text-text-muted md:flex" aria-label="Primary">
@@ -63,7 +63,7 @@ export function Landing({ name }: { name: string }) {
             {[['Launch checklist', 82], ['Onboarding revamp', 54], ['Pricing page', 31]].map(([label, pct]) => (
               <div key={label} className="rounded-image bg-surface-alt p-3">
                 <div className="flex items-center justify-between text-sm"><span className="font-medium">{label}</span><span className="text-text-muted">{pct}%</span></div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-border/40"><div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} /></div>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-divider"><div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} /></div>
               </div>
             ))}
           </div>
@@ -117,7 +117,7 @@ export function Landing({ name }: { name: string }) {
       <section id="faq" className="bg-surface-alt py-16 lg:py-20">
         <div className="mx-auto max-w-3xl px-5">
           <h2 className="text-3xl font-semibold tracking-tight">Questions, answered</h2>
-          <div className="mt-8 divide-y divide-border/30 rounded-card bg-surface">
+          <div className="mt-8 divide-y divide-divider rounded-card bg-surface">
             {FAQ.map((f, i) => (
               <details key={f.q} className="group px-5 py-4" open={i === 0}>
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
@@ -137,11 +137,11 @@ export function Landing({ name }: { name: string }) {
             <h2 className="text-3xl font-semibold tracking-tight">Ready when your team is.</h2>
             <p className="mt-2 opacity-90">Set up a workspace in under five minutes.</p>
           </div>
-          <Button size="lg" variant="secondary">Create workspace</Button>
+          <Button size="lg" variant="inverse">Create workspace</Button>
         </div>
       </section>
 
-      <footer className="border-t border-border/30 bg-canvas">
+      <footer className="border-t border-divider bg-canvas">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-text-muted md:flex-row md:items-center md:justify-between">
           <LogoMark name={name} size="sm" />
           <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Footer">

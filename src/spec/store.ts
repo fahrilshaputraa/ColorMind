@@ -8,6 +8,9 @@ import { migrateFromStorage } from './migrate.ts';
 import { presetToSpec } from './presets.ts';
 import type { CommunityPreset } from '../constants/community.ts';
 import type { ColorRole, ColorValue, CustomColor, DesignSpec, FontRef, Harmony, Mode, RadiusKey, Stop } from './types.ts';
+import { upgradeSpec } from './upgrade.ts';
+import { fixAll as fixAllSpec, fixPair as fixPairSpec } from './fix.ts';
+import type { FixAllResult, FixResult, FixTarget } from './fix.ts';
 import { isDesignSpec } from './validate.ts';
 
 export const SPEC_STORAGE_KEY = 'colormind-spec-v2';
@@ -44,6 +47,11 @@ interface SpecState {
   addCustom: (value: ColorValue) => void;
   updateCustom: (id: string, patch: Partial<CustomColor>) => void;
   removeCustom: (id: string) => void;
+
+  /** One undo step each. */
+  fixPair: (t: FixTarget) => FixResult['status'];
+  fixAll: (extra?: FixTarget[]) => FixAllResult | null;
+  setChartPreset: (p: 'brand' | 'okabe-ito') => void;
 
   setFont: (slot: 'heading' | 'body' | 'mono', font: FontRef) => void;
   setBaseSize: (n: number) => void;
@@ -141,6 +149,21 @@ export const useSpecStore = create<SpecState>()(
           ),
         removeCustom: (id) => edit((s) => ({ ...s, color: { ...s.color, custom: s.color.custom.filter((c) => c.id !== id) } })),
 
+        fixPair: (t) => {
+          const cur = get().spec;
+          if (!cur) return 'ok';
+          const r = fixPairSpec(cur, t);
+          if (r.status === 'fixed') commit(r.spec);
+          return r.status;
+        },
+        fixAll: (extra) => {
+          const cur = get().spec;
+          if (!cur) return null;
+          const r = fixAllSpec(cur, extra);
+          if (r.fixed > 0) commit(r.spec);
+          return r;
+        },
+        setChartPreset: (p) => edit((s) => rebuild({ ...s, color: { ...s.color, chartPreset: p } }, {})),
         setFont: (slot, font) => edit((s) => ({ ...s, type: { ...s.type, [slot]: font } })),
         setBaseSize: (n) =>
           edit((s) => ({ ...s, type: { ...s.type, baseSize: n, levels: buildLevels(n, s.type.ratio, headingWeightOf(s.type.levels)) } }), 'base-size'),
@@ -159,7 +182,7 @@ export const useSpecStore = create<SpecState>()(
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ spec: state.spec }),
       merge: (persisted, current) => {
-        const saved = (persisted as { spec?: unknown } | undefined)?.spec;
+        const saved = upgradeSpec((persisted as { spec?: unknown } | undefined)?.spec);
         if (isDesignSpec(saved)) return { ...current, spec: saved };
         // First run on this key: carry over anything the v1 app left behind.
         try {

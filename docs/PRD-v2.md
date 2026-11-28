@@ -1,4 +1,4 @@
-# ColorMind v2 — Spesifikasi
+# Tintwork — Spesifikasi
 
 > Status: draf untuk disetujui · 2026-11-28
 > Pembaca: pemilik produk (desainer) dan implementer (agen Sonnet 5.5).
@@ -235,6 +235,7 @@ Ekspor ditampilkan di panel dengan blok kode yang bisa disalin dan tombol unduh 
 
 ### Fase 3 — Komponen dan aturan
 - `components` dan `rules` dari DESIGN.md dirender/ditegakkan; Mode Audit; klik untuk inspeksi; "Perbaiki otomatis"; preset grafik aman buta warna (Okabe-Ito).
+- Peran baru `divider` untuk garis dekoratif (pemisah, tepi kartu): tanpa syarat kontras, boleh setipis aslinya. `border` tetap 3:1 dan hanya dipakai untuk batas input/kontrol. Impor DESIGN.md memetakan garis tipis/hairline ke `divider`.
 - Selesai bila: K2 dan K10 terpenuhi sepenuhnya.
 
 ### Fase 4 — AI (opsional, keputusan terpisah)

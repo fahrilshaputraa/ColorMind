@@ -14,6 +14,8 @@ export const REQUIREMENTS: Requirement[] = [
   { fg: 'text', bg: 'surface-alt', min: 7 },
   { fg: 'text-muted', bg: 'canvas', min: 4.5 },
   { fg: 'text-muted', bg: 'surface', min: 4.5 },
+  // Not in the PRD table, but muted text sits on surface-alt bands and table headers in every layout.
+  { fg: 'text-muted', bg: 'surface-alt', min: 4.5 },
   { fg: 'text-subtle', bg: 'canvas', min: 3 },
   { fg: 'primary', bg: 'canvas', min: 3 },
   { fg: 'border', bg: 'canvas', min: 3 },

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { X } from 'lucide-react';
 import { useT } from '../../i18n/index.ts';
+import { useRuleWarnings } from '../../hooks/useRuleWarnings.tsx';
 import { useSpecStore } from '../../spec/store.ts';
 import { useUIStore } from '../../store/uiStore.ts';
 import { PreviewPane } from '../preview/PreviewPane.tsx';
@@ -87,6 +88,7 @@ export function AppShell() {
   const hasSpec = useSpecStore((s) => s.spec !== null);
   useUndoShortcuts();
   useDropImport();
+  useRuleWarnings();
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-paper">
       <Header />

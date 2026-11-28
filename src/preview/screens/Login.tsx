@@ -34,7 +34,7 @@ export function Login({ name }: { name: string }) {
           </form>
 
           <div className="my-6 flex items-center gap-3 text-xs text-text-muted" role="separator">
-            <span className="h-px flex-1 bg-border/40" />or<span className="h-px flex-1 bg-border/40" />
+            <span className="h-px flex-1 bg-divider" />or<span className="h-px flex-1 bg-divider" />
           </div>
           <Button size="lg" variant="secondary" block>Continue with single sign-on</Button>
           <div className="mt-6"><Alert tone="info" title="New here?">Create a workspace in a minute, no card needed.</Alert></div>

@@ -2,7 +2,9 @@ import { BUNDLED_FONT_LIST } from '../../constants/fontList.ts';
 import { parseColor } from '../parseColor.ts';
 import type { ColorRole, FontCategory, FontRef, Mode, RadiusKey, TypeLevel, TypeLevelId } from '../types.ts';
 import { TYPE_LEVELS } from '../types.ts';
+import { parseComponents } from './components.ts';
 import { parseDocument, readTables, splitFences, stripMd } from './markdown.ts';
+import { extractRules } from './rules.ts';
 import type { Section, Table } from './markdown.ts';
 import { confidenceOf, exactRole, guessRole } from './roleGuess.ts';
 import type { Confidence } from './roleGuess.ts';
@@ -11,7 +13,7 @@ import type { Anchor, ImportColor, ImportFont, ImportRadius, ImportResult, Secti
 
 /* ---------- colour literals ---------- */
 
-const COLOR_LITERAL =
+export const COLOR_LITERAL =
   /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab)\(\s*[^)]*\)/g;
 const HSL_TRIPLET = /^\s*(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%\s*$/;
 
@@ -577,6 +579,7 @@ export function parseDesignMd(md: string): ImportResult {
     name: name || undefined,
     description: doc.description,
     theme: acc.theme,
+    hairline: /hairline|barely[- ]there|hair-thin/i.test(md) || undefined,
     colors: finishColors(acc.colors, proseOnly),
     fonts: acc.fonts,
     radius: acc.radius,
@@ -586,6 +589,8 @@ export function parseDesignMd(md: string): ImportResult {
     levels: Object.keys(acc.levels).length ? acc.levels : undefined,
     headingWeight: acc.headingWeight,
     shadows: sh,
+    components: proseOnly ? [] : parseComponents(doc.sections),
+    rules: proseOnly ? [] : extractRules(doc.sections),
     passthrough,
     recognized,
   };

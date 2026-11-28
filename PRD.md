@@ -1,9 +1,11 @@
+> Superseded by [docs/PRD-v2.md](./docs/PRD-v2.md). Kept as historical reference.
+
 # Product Requirements Document (PRD)
-# ColorPallet — Interactive Design System Generator
+# Tintwork — Interactive Design System Generator
 
 ## 1. Overview
 
-**ColorPallet** adalah web application **100% frontend** yang memungkinkan user untuk membuat, mengkustomisasi, dan mengekspor color palette, typography system, dan design tokens secara interaktif. **Tidak perlu login, tidak perlu signup, tidak ada backend** — user langsung bisa mulai mengedit saat membuka website. Website ini ditujukan untuk designer, developer, dan siapa saja yang kesulitan menentukan warna, font, ukuran, dan styling untuk project mereka.
+**Tintwork** adalah web application **100% frontend** yang memungkinkan user untuk membuat, mengkustomisasi, dan mengekspor color palette, typography system, dan design tokens secara interaktif. **Tidak perlu login, tidak perlu signup, tidak ada backend** — user langsung bisa mulai mengedit saat membuka website. Website ini ditujukan untuk designer, developer, dan siapa saja yang kesulitan menentukan warna, font, ukuran, dan styling untuk project mereka.
 
 ## 2. Problem Statement
 
@@ -243,7 +245,7 @@ Area konten di sisi kanan yang menampilkan preview palette dalam berbagai kontek
 
 ## 10. Competitive Analysis
 
-| Feature | ColorPallet | Coolors | Realtime Colors | Happy Hues |
+| Feature | Tintwork | Coolors | Realtime Colors | Happy Hues |
 |---------|-------------|---------|-----------------|------------|
 | Palette Generator | ✅ | ✅ | ✅ | ❌ |
 | Tailwind Classes Copy | ✅ | ❌ | ✅ | ❌ |

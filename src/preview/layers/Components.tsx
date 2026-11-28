@@ -1,5 +1,7 @@
 import { Bell, Check, ChevronDown, Search, X } from 'lucide-react';
 import type { ReactNode } from 'react';
+import type { DesignSpec } from '../../spec/types.ts';
+import { SpecComponents } from './SpecComponents.tsx';
 import { Alert, Badge, Button, Field, LogoMark } from '../ui.tsx';
 import { ICON } from '../icon.ts';
 import type { ButtonState, ButtonVariant } from '../ui.tsx';
@@ -16,13 +18,20 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 const VARIANTS: ButtonVariant[] = ['primary', 'secondary', 'ghost', 'destructive'];
 const STATES: ButtonState[] = ['default', 'hover', 'focus', 'active', 'disabled', 'loading'];
 
-export function Components() {
+export function Components({ spec }: { spec: DesignSpec }) {
   return (
     <div className="mx-auto max-w-6xl space-y-12 bg-canvas px-5 py-10 text-text">
       <header>
         <h1 className="text-3xl font-semibold tracking-tight">Components</h1>
         <p className="mt-1 text-text-muted">Every state is drawn statically so nothing is hidden behind a hover.</p>
       </header>
+
+      {spec.components && spec.components.length > 0 && (
+        <>
+          <SpecComponents list={spec.components} />
+          <div className="border-t border-divider pt-10"><h2 className="text-xl font-semibold">Built-in components</h2><p className="text-sm text-text-muted">The generic set, drawn from your roles.</p></div>
+        </>
+      )}
 
       <Section title="Buttons" hint="Variant by state">
         <div className="pv-card overflow-x-auto p-5">

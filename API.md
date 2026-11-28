@@ -1,9 +1,11 @@
+> Legacy document written for the pre-Tintwork architecture. See [docs/PRD-v2.md](./docs/PRD-v2.md) for the current design.
+
 # API Documentation
-# ColorPallet
+# Tintwork
 
 ## Overview
 
-ColorPallet adalah **100% frontend application**. Satu-satunya external API yang digunakan adalah **Google Fonts API** (read-only). Tidak ada backend API.
+Tintwork adalah **100% frontend application**. Satu-satunya external API yang digunakan adalah **Google Fonts API** (read-only). Tidak ada backend API.
 
 ## Google Fonts API
 

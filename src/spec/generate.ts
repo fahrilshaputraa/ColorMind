@@ -1,3 +1,4 @@
+import { parseColor } from './parseColor.ts';
 import { distance, fmt, gamut, lch, make, normalize } from './color.ts';
 import { buildLevels, DEFAULT_FONTS, DEFAULT_RADIUS, DEFAULT_SHADOW } from './defaults.ts';
 import { deriveRoles, STATUS_HUE, STATUS_L } from './roles.ts';
@@ -64,6 +65,18 @@ export function buildScaleSet(input: GenInput): ScaleSet {
   };
 }
 
+const hexToValue = (hex: string): ColorValue => {
+  const r = parseColor(hex);
+  return r.ok ? r.value : 'oklch(0.5 0 0)';
+};
+/** The eight Okabe and Ito colour-blind-safe colours. */
+export const OKABE_ITO: ColorValue[] = ['#0072b2', '#e69f00', '#009e73', '#d55e00', '#56b4e9', '#cc79a7', '#f0e442', '#000000'].map(hexToValue);
+/**
+ * Six of the eight, chosen so every pair stays at OKLab distance 0.1 or more under protan, deutan and
+ * tritan simulation (green and reddish purple are the ones that collide with their neighbours).
+ */
+export const OKABE_ITO_CHART: ColorValue[] = ['#0072b2', '#e69f00', '#d55e00', '#56b4e9', '#f0e442', '#000000'].map(hexToValue);
+
 /** Six categorical colours: brand, accent, then evenly spread hues at matching lightness. */
 export function deriveChart(brand: ColorValue, accent: ColorValue): ColorValue[] {
   const b = lch(brand);
@@ -89,7 +102,8 @@ export function buildSpec(input: GenInput, base?: DesignSpec): DesignSpec {
       roles,
       custom: base?.color.custom ?? [],
       neutralTint: input.neutralTint,
-      chart: deriveChart(S.brand.anchor.value, S.accent.anchor.value),
+      chart: base?.color.chartPreset === 'okabe-ito' ? OKABE_ITO_CHART : deriveChart(S.brand.anchor.value, S.accent.anchor.value),
+      chartPreset: base?.color.chartPreset,
       generator: {
         harmony: input.harmony,
         accentLinked: input.accentLinked,

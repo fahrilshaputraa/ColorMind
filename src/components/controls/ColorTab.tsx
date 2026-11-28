@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ChevronDown, Lock, LockOpen, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useT } from '../../i18n/index.ts';
 import type { Key } from '../../i18n/en.ts';
@@ -10,6 +10,7 @@ import { HARMONIES, ROLES, STOPS } from '../../spec/types.ts';
 import type { ColorRole, DesignSpec, Harmony, Stop } from '../../spec/types.ts';
 import { ColorField } from '../shared/ColorField.tsx';
 import { PillButton, Section, SelectField, Slider } from '../shared/Controls.tsx';
+import { useUIStore } from '../../store/uiStore.ts';
 import { IconButton, ICON_STROKE } from '../shared/IconButton.tsx';
 
 const HARMONY_KEYS: Record<Harmony, Key> = {
@@ -21,7 +22,7 @@ const HARMONY_SHORT: Record<Harmony, Key> = {
 };
 
 const ROLE_GROUPS: { key: Key; roles: ColorRole[] }[] = [
-  { key: 'groupSurfaces', roles: ['canvas', 'surface', 'surface-alt', 'border'] },
+  { key: 'groupSurfaces', roles: ['canvas', 'surface', 'surface-alt', 'border', 'divider'] },
   { key: 'groupText', roles: ['text', 'text-muted', 'text-subtle'] },
   { key: 'groupActions', roles: ['primary', 'on-primary', 'primary-hover', 'accent', 'on-accent', 'focus-ring'] },
   { key: 'groupStatus', roles: ['success', 'on-success', 'warning', 'on-warning', 'error', 'on-error', 'info', 'on-info'] },
@@ -151,6 +152,24 @@ function Neutrals({ spec }: { spec: DesignSpec }) {
   );
 }
 
+function ChartPalette({ spec }: { spec: DesignSpec }) {
+  const t = useT();
+  const set = useSpecStore((s) => s.setChartPreset);
+  return (
+    <Section title={t('chartPalette')} hint={t('chartPaletteHint')}>
+      <SelectField
+        label={t('chartSource')}
+        value={spec.color.chartPreset ?? 'brand'}
+        onChange={(v) => set(v as 'brand' | 'okabe-ito')}
+        options={[{ id: 'brand', label: t('chartBrand') }, { id: 'okabe-ito', label: t('chartOkabe') }]}
+      />
+      <ul className="flex h-8 overflow-hidden rounded-field border border-line" aria-label={t('chartPalette')}>
+        {spec.color.chart.map((c, i) => <li key={i} className="flex-1" style={{ background: c }} title={toHex(c)} />)}
+      </ul>
+    </Section>
+  );
+}
+
 function Status({ spec }: { spec: DesignSpec }) {
   const t = useT();
   return (
@@ -176,9 +195,16 @@ function RoleRow({ spec, role, flagged }: { spec: DesignSpec; role: ColorRole; f
   const t = useT();
   const { setRole, toggleLock } = useSpecStore();
   const [open, setOpen] = useState(false);
+  const focus = useUIStore((s) => s.focusRole);
+  const li = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (focus?.role !== role) return;
+    setOpen(true);
+    li.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [focus, role]);
   const rc = spec.color.roles[role];
   return (
-    <li className="rounded-field border border-line">
+    <li ref={li} className="rounded-field border border-line">
       <div className="flex items-center gap-2 p-1.5">
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="press flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-field px-1 py-0.5 text-left">
           <span className="flex shrink-0">
@@ -284,6 +310,7 @@ export function ColorTab() {
       <Variants spec={spec} />
       <Accent spec={spec} />
       <Neutrals spec={spec} />
+      <ChartPalette spec={spec} />
       <Status spec={spec} />
       <Roles spec={spec} />
       <Custom spec={spec} />

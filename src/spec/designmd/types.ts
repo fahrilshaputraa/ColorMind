@@ -1,4 +1,4 @@
-import type { ColorRole, ColorValue, FontRef, Mode, RadiusKey, TypeLevel, TypeLevelId } from '../types.ts';
+import type { ColorRole, ColorValue, ComponentSpec, FontRef, Mode, RadiusKey, RuleSpec, TypeLevel, TypeLevelId } from '../types.ts';
 import type { Confidence } from './roleGuess.ts';
 
 export interface ImportColor {
@@ -39,6 +39,8 @@ export interface ImportResult {
   name?: string;
   description?: string;
   theme: Mode;
+  /** The text talks about hairline / barely-there lines, so a faint surface can serve as the divider. */
+  hairline?: boolean;
   colors: ImportColor[];
   fonts: ImportFont[];
   radius: ImportRadius[];
@@ -48,6 +50,8 @@ export interface ImportResult {
   levels?: Partial<Record<TypeLevelId, TypeLevel>>;
   headingWeight?: number;
   shadows: string[];
+  components: ComponentSpec[];
+  rules: RuleSpec[];
   /** Unrecognised sections, in source order, each tagged with the recognised section it followed. */
   passthrough: string[];
   /** Headings that were read, for the review summary. */
@@ -55,7 +59,7 @@ export interface ImportResult {
 }
 
 export const hasContent = (r: ImportResult): boolean =>
-  r.colors.length > 0 || r.fonts.length > 0 || r.radius.length > 0 || !!r.spacing || r.shadows.length > 0 || !!r.levels;
+  r.colors.length > 0 || r.fonts.length > 0 || r.radius.length > 0 || !!r.spacing || r.shadows.length > 0 || !!r.levels || r.components.length > 0;
 
 /** Passthrough strings carry their position as a first-line marker: `<!--tw:after=colors-->`. */
 export type Anchor = 'start' | 'colors' | 'typography' | 'spacing' | 'elevation';

@@ -2,7 +2,7 @@ import { AlertTriangle, CheckCircle2, Info, Loader2, XCircle } from 'lucide-reac
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { ICON } from './icon.ts';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive' | 'inverse';
 export type ButtonState = 'default' | 'hover' | 'focus' | 'active' | 'disabled' | 'loading';
 export type Tone = 'success' | 'warning' | 'error' | 'info';
 
